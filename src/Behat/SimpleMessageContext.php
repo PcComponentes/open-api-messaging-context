@@ -12,25 +12,19 @@ use Symfony\Component\Messenger\MessageBusInterface;
 
 final class SimpleMessageContext implements Context
 {
-    private MessageBusInterface $bus;
-    private SimpleMessageUnserializable $simpleMessageUnserializable;
     private \Throwable $lastException;
 
     public function __construct(
-        MessageBusInterface $bus,
-        SimpleMessageUnserializable $simpleMessageUnserializable
+        private MessageBusInterface $bus,
+        private SimpleMessageUnserializable $simpleMessageUnserializable,
     ) {
-        $this->bus = $bus;
-        $this->simpleMessageUnserializable = $simpleMessageUnserializable;
     }
 
-    /**
-     * @When I receive a simple message with payload:
-     */
+    /** @When I receive a simple message with payload: */
     public function dispatchMessage(PyStringNode $payload): void
     {
         $message = $this->simpleMessageUnserializable->unserialize(
-            $this->payloadToStream($payload->getRaw())
+            $this->payloadToStream($payload->getRaw()),
         );
         $this->bus->dispatch($message);
     }
@@ -70,7 +64,7 @@ final class SimpleMessageContext implements Context
 
         throw new \Exception($message);
     }
-    
+
     private function payloadToStream(string $rawPayload): SimpleMessageStream
     {
         $payload = \json_decode($rawPayload, true, 512, \JSON_THROW_ON_ERROR);

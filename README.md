@@ -48,15 +48,15 @@ default:
 And use the `Then` statement for validate messages:
 
 ```gherkin
-  Scenario: My awesome scenario
-    Given the environment is clean
-    When I send a "POST" request to "/resource/" with body:
-    """
-{
-  "my-awesome-data": "foo",
-}
-    """
-    Then the published message "pccomponentes.example.1.domain_event.resource.resource_created" should be valid according to swagger "docs/asyncapi.yml"
+Scenario: My awesome scenario
+  Given the environment is clean
+  When I send a "POST" request to "/resource/" with body:
+  """
+  {
+    "my-awesome-data": "foo",
+  }
+  """
+  Then the published message "pccomponentes.example.1.domain_event.resource.resource_created" should be valid according to swagger "docs/asyncapi.yml"
 ```
 
 Your schema must be writen according to https://www.asyncapi.com/ specification.
@@ -87,9 +87,17 @@ Configuration:
 ```
 
 ## ResponseValidatorOpenApiContext
+Check if http requests are documented in your openapi file:
+```gherkin
+Then the request should be valid according to OpenApi "docs/openapi.yml" with path "/your/openapi/path/"
+```
 Check if http responses are documented in your openapi file:
 ```gherkin
 Then the response should be valid according to OpenApi "docs/openapi.yml" with path "/your/openapi/path/"
+```
+Additionally, you can check both the request and response with:
+```gherkin
+Then the request and response should be valid according to OpenApi "docs/openapi.yml" with path "/your/openapi/path/"
 ```
 Configuration:
 ```yaml

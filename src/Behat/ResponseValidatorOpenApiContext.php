@@ -4,50 +4,47 @@ declare(strict_types=1);
 namespace PcComponentes\OpenApiMessagingContext\Behat;
 
 use Behat\Behat\Context\Context;
-use Behat\Behat\Hook\Scope\BeforeScenarioScope;
-use Behat\MinkExtension\Context\MinkContext;
 use PcComponentes\OpenApiMessagingContext\OpenApi\JsonSchema;
-use PcComponentes\OpenApiMessagingContext\OpenApi\JsonValidationCollection;
 use PcComponentes\OpenApiMessagingContext\OpenApi\JsonValidationException;
 use PcComponentes\OpenApiMessagingContext\OpenApi\JsonValidator;
 use PcComponentes\OpenApiMessagingContext\OpenApi\OpenApiSchemaParser;
 use Symfony\Component\Yaml\Yaml;
+use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\ItemInterface;
 
-final class ResponseValidatorOpenApiContext implements Context
+abstract class ResponseValidatorOpenApiContext extends ValidatorApiContext implements Context
 {
-    private const CONTENT_TYPE_RESPONSE_HEADER_KEY = 'content-type';
     private const HTTP_NO_CONTENT_CODE = 204;
 
-    private MinkContext $minkContext;
-    private string $rootPath;
-
-    public function __construct(string $rootPath)
+    public function __construct(private string $rootPath, private CacheInterface $cacheAdapter)
     {
-        $this->rootPath = $rootPath;
     }
 
-    /**
-     * @BeforeScenario
-     */
-    public function bootstrapEnvironment(BeforeScenarioScope $scope): void
-    {
-        $this->minkContext = $scope->getEnvironment()->getContext(MinkContext::class);
-    }
-
-    /**
-     * @Then the JSON response should be valid according to OpenApi :dumpPath schema :schema
-     */
+    /** @Then the JSON response should be valid according to OpenApi :dumpPath schema :schema */
     public function theJsonResponseShouldBeValidAccordingToOpenApiSchema($dumpPath, $schema): void
     {
-        $path = realpath($this->rootPath . '/' . $dumpPath);
+        $path = \realpath($this->rootPath . '/' . $dumpPath);
         $this->checkSchemaFile($path);
 
-        $responseJson = $this->minkContext->getSession()->getPage()->getContent();
+        $responseJson = $this->extractResponseContent();
 
-        $allSpec = Yaml::parse(file_get_contents($path));
+        $allSpec = $this->cacheAdapter->get(
+            \md5($path),
+            function (ItemInterface $item) use ($path) {
+                $item->expiresAfter(null);
+
+                $allSpec = Yaml::parse(file_get_contents($path));
+
+                return $this->getDataExternalReferences($allSpec, $path);
+            },
+        );
+
         $schemaSpec = (new OpenApiSchemaParser($allSpec))->parse($schema);
 
-        $validator = new JsonValidator($responseJson, new JsonSchema(\json_decode(\json_encode($schemaSpec), false)));
+        $validator = new JsonValidator(
+            $responseJson,
+            new JsonSchema(\json_decode(\json_encode($schemaSpec), false)),
+        );
         $validation = $validator->validate();
 
         if ($validation->hasError()) {
@@ -55,24 +52,79 @@ final class ResponseValidatorOpenApiContext implements Context
         }
     }
 
-    /**
-     * @Then the response should be valid according to OpenApi :dumpPath with path :openApiPath
-     */
+    /** @Then the request should be valid according to OpenApi :dumpPath with path :openApiPath */
+    public function theRequestShouldBeValidAccordingToOpenApiWithPath(string $dumpPath, string $openApiPath): void
+    {
+        $path = \realpath($this->rootPath . '/' . $dumpPath);
+        $this->checkSchemaFile($path);
+
+        $method = \strtolower($this->extractMethod());
+        $contentType = $this->extractRequestContentType();
+
+        $requestJson = $this->extractRequestContent();
+
+        $allSpec = $this->cacheAdapter->get(
+            \md5($path),
+            function (ItemInterface $item) use ($path) {
+                $item->expiresAfter(null);
+
+                $allSpec = Yaml::parse(file_get_contents($path));
+
+                return $this->getDataExternalReferences($allSpec, $path);
+            },
+        );
+
+        $schemaSpec = (new OpenApiSchemaParser($allSpec))->fromRequestBody(
+            $openApiPath,
+            $method,
+            $contentType,
+        );
+
+        $validator = new JsonValidator(
+            $requestJson,
+            new JsonSchema(\json_decode(\json_encode($schemaSpec), false)),
+        );
+        $validation = $validator->validate();
+
+        if ($validation->hasError()) {
+            throw new JsonValidationException($validation->errorMessage());
+        }
+    }
+
+    /** @Then the response should be valid according to OpenApi :dumpPath with path :openApiPath */
     public function theResponseShouldBeValidAccordingToOpenApiWithPath(string $dumpPath, string $openApiPath): void
     {
         $path = \realpath($this->rootPath . '/' . $dumpPath);
         $this->checkSchemaFile($path);
 
         $statusCode = $this->extractStatusCode();
-        $method = $this->extractMethod();
-        $contentType = $this->extractContentType();
+        $method = \strtolower($this->extractMethod());
+        $contentType = $this->responseContentType();
 
-        $responseJson = $this->minkContext->getSession()->getPage()->getContent();
+        $responseJson = $this->extractResponseContent();
 
-        $allSpec = Yaml::parse(\file_get_contents($path));
-        $schemaSpec = (new OpenApiSchemaParser($allSpec))->fromResponse($openApiPath, $method, $statusCode, $contentType);
+        $allSpec = $this->cacheAdapter->get(
+            \md5($path),
+            function (ItemInterface $item) use ($path) {
+                $item->expiresAfter(null);
 
-        $validator = new JsonValidator($responseJson, new JsonSchema(\json_decode(\json_encode($schemaSpec), false)));
+                $allSpec = Yaml::parse(file_get_contents($path));
+
+                return $this->getDataExternalReferences($allSpec, $path);
+            },
+        );
+
+        $schemaSpec = (new OpenApiSchemaParser($allSpec))->fromResponse(
+            $openApiPath,
+            $method,
+            $statusCode,
+            $contentType,
+        );
+
+        $validator = new JsonValidator(
+            $responseJson,
+            new JsonSchema(\json_decode(\json_encode($schemaSpec), false)),
+        );
         $validation = $validator->validate();
 
         if ($validation->hasError()) {
@@ -80,40 +132,39 @@ final class ResponseValidatorOpenApiContext implements Context
         }
     }
 
-    private function checkSchemaFile($filename): void
-    {
-        if (false === \is_file($filename)) {
-            throw new \RuntimeException(
-                'The JSON schema doesn\'t exist'
-            );
-        }
+    /** @Then the request and response should be valid according to OpenApi :dumpPath with path :openApiPath */
+    public function theRequestAndResponseShouldBeValidAccordingToOpenApiWithPath(
+        string $dumpPath,
+        string $openApiPath,
+    ): void {
+        $this->theRequestShouldBeValidAccordingToOpenApiWithPath($dumpPath, $openApiPath);
+
+        $this->theResponseShouldBeValidAccordingToOpenApiWithPath($dumpPath, $openApiPath);
     }
 
-    private function extractMethod(): string
-    {
-        /** @var Client $requestClient */
-        $requestClient = $this->minkContext->getSession()->getDriver()->getClient();
-        $method = $requestClient->getHistory()->current()->getMethod();
+    abstract protected function extractMethod(): string;
 
-        return \strtolower($method);
-    }
+    abstract protected function extractRequestContentType(): ?string;
 
-    private function extractStatusCode(): int
-    {
-        return $this->minkContext->getSession()->getStatusCode();
-    }
+    abstract protected function extractResponseContentType(): ?string;
 
-    private function extractContentType(): string
+    abstract protected function extractStatusCode(): int;
+
+    abstract protected function extractRequestContent(): string;
+
+    abstract protected function extractResponseContent(): string;
+
+    private function responseContentType(): string
     {
         if (self::HTTP_NO_CONTENT_CODE === $this->extractStatusCode()) {
             return '';
         }
 
-        $contentType = $this->minkContext->getSession()->getResponseHeader(self::CONTENT_TYPE_RESPONSE_HEADER_KEY);
+        $contentType = $this->extractResponseContentType();
 
         if (null === $contentType) {
             throw new \RuntimeException(
-                'HTTP content-type response header key not defined'
+                'HTTP content-type response header key not defined',
             );
         }
 

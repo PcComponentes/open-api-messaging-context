@@ -8,25 +8,31 @@ use PcComponentes\Ddd\Domain\Model\ValueObject\DateTimeValueObject;
 use PcComponentes\Ddd\Domain\Model\ValueObject\Uuid;
 use PcComponentes\Ddd\Util\Message\AggregateMessage;
 use PcComponentes\Ddd\Util\Message\Message;
+use PcComponentes\Ddd\Util\Message\ValueObject\AggregateId;
 use PcComponentes\OpenApiMessagingContext\Behat\MessageValidatorOpenApiContext;
 use PcComponentes\OpenApiMessagingContext\Messaging\SpyMiddleware;
 use PcComponentes\OpenApiMessagingContext\OpenApi\JsonValidationException;
 use PcComponentes\OpenApiMessagingContext\Tests\Messaging\DomainEventFake;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Cache\Adapter\NullAdapter;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Middleware\StackMiddleware;
+use Symfony\Contracts\Cache\CacheInterface;
 
 class MessageValidatorOpenApiContextTest extends TestCase
 {
     private MessageValidatorOpenApiContext $messageValidatorOpenApiContext;
     private SpyMiddleware $spyMiddleware;
+    private CacheInterface $cacheAdapter;
 
     protected function setUp(): void
     {
         $this->spyMiddleware = new SpyMiddleware();
+        $this->cacheAdapter = new NullAdapter();
         $this->messageValidatorOpenApiContext = new MessageValidatorOpenApiContext(
             __DIR__,
             $this->spyMiddleware,
+            $this->cacheAdapter,
         );
         $this->spyMiddleware->reset();
     }
@@ -108,8 +114,8 @@ class MessageValidatorOpenApiContextTest extends TestCase
     {
         return DomainEventFake::fromPayload(
             Uuid::from('efcf7fc2-2d6b-4a52-9763-4472a37b3c24'),
-            Uuid::from('efcf7fc2-2d6b-4a52-9763-4472a37b3c25'),
-            new DateTimeValueObject(),
+            AggregateId::from('efcf7fc2-2d6b-4a52-9763-4472a37b3c25'),
+            DateTimeValueObject::from('now'),
             $attributes,
         );
     }
