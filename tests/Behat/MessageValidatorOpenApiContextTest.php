@@ -13,6 +13,7 @@ use PcComponentes\OpenApiMessagingContext\Behat\MessageValidatorOpenApiContext;
 use PcComponentes\OpenApiMessagingContext\Messaging\SpyMiddleware;
 use PcComponentes\OpenApiMessagingContext\OpenApi\JsonValidationException;
 use PcComponentes\OpenApiMessagingContext\Tests\Messaging\DomainEventFake;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\NullAdapter;
 use Symfony\Component\Messenger\Envelope;
@@ -37,7 +38,7 @@ class MessageValidatorOpenApiContextTest extends TestCase
         $this->spyMiddleware->reset();
     }
 
-    /** @test */
+    #[Test]
     public function given_correct_json_and_openapi_when_validate_then_ok(): void
     {
         $this->expectNotToPerformAssertions();
@@ -55,7 +56,7 @@ class MessageValidatorOpenApiContextTest extends TestCase
         );
     }
 
-    /** @test */
+    #[Test]
     public function given_incorrect_json_and_openapi_when_validate_then_validation_exception(): void
     {
         $this->expectException(JsonValidationException::class);
@@ -73,7 +74,7 @@ class MessageValidatorOpenApiContextTest extends TestCase
         );
     }
 
-    /** @test */
+    #[Test]
     public function given_one_message_when_count_messages_then_ok(): void
     {
         $this->expectNotToPerformAssertions();
@@ -82,7 +83,7 @@ class MessageValidatorOpenApiContextTest extends TestCase
         $this->messageValidatorOpenApiContext->theMessageShouldBeDispatchedManyTimes(DomainEventFake::messageName(), 1);
     }
 
-    /** @test */
+    #[Test]
     public function given_multiple_message_when_count_messages_then_ok(): void
     {
         $this->expectNotToPerformAssertions();
@@ -93,7 +94,7 @@ class MessageValidatorOpenApiContextTest extends TestCase
         $this->messageValidatorOpenApiContext->theMessageShouldBeDispatchedManyTimes(DomainEventFake::messageName(), 3);
     }
 
-    /** @test */
+    #[Test]
     public function given_multiple_message_when_count_wrong_messages_then_exception(): void
     {
         $this->expectException(\Exception::class);

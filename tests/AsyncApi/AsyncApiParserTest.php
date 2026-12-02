@@ -4,12 +4,13 @@ namespace PcComponentes\OpenApiMessagingContext\Tests\AsyncApi;
 
 use PcComponentes\OpenApiMessagingContext\AsyncApi\AsyncApiParser;
 use PcComponentes\OpenApiMessagingContext\Tests\Messaging\DomainEventFake;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Yaml\Yaml;
 
 final class AsyncApiParserTest extends TestCase
 {
-    /** @test */
+    #[Test]
     public function given_valid_schema_when_parse_v12_then_get_parsed_schema(): void
     {
         $allSpec = Yaml::parse(file_get_contents(__DIR__ . '/valid-asyncapi-v12-spec.yaml'));
@@ -18,7 +19,7 @@ final class AsyncApiParserTest extends TestCase
         $this->assertJsonStringEqualsJsonString(\json_encode($schema), $jsonCompleted);
     }
 
-    /** @test */
+    #[Test]
     public function given_valid_v12_schema_when_parse_non_existent_topic_then_exception(): void
     {
         $this->expectException(\Exception::class);
@@ -27,7 +28,7 @@ final class AsyncApiParserTest extends TestCase
         (new AsyncApiParser($allSpec))->parse('non.existent.topic');
     }
 
-    /** @test */
+    #[Test]
     public function given_valid_schema_when_parse_v20_then_get_parsed_schema(): void
     {
         $allSpec = Yaml::parse(file_get_contents(__DIR__ . '/valid-asyncapi-v20-spec.yaml'));
@@ -36,7 +37,7 @@ final class AsyncApiParserTest extends TestCase
         $this->assertJsonStringEqualsJsonString(\json_encode($schema), $jsonCompleted);
     }
 
-    /** @test */
+    #[Test]
     public function given_valid_v20_schema_when_parse_non_existent_topic_then_exception(): void
     {
         $this->expectException(\Exception::class);

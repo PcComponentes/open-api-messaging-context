@@ -1,0 +1,17 @@
+grumphp:
+  git_hook_variables:
+    EXEC_GRUMPHP_COMMAND: 'docker compose run -T --rm --no-deps -u "$(id -u):$(id -g)" php'
+  tasks:
+    composer:
+      strict: true
+    phpstan:
+      configuration: phpstan.neon
+      use_grumphp_paths: false
+    jsonlint: ~
+    phpcs:
+      standard:
+        - 'phpcs.xml.dist'
+      whitelist_patterns:
+        - '/^src\/(.*)/'
+      encoding: 'UTF-8'
+    phpunit: ~

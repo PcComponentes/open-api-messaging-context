@@ -31,7 +31,7 @@ final class JsonValidationCollection
 
         $validationsWithErrors = \array_filter(
             $this->jsonValidations,
-            static fn (JsonValidation $elem) => $elem->hasError()
+            static fn (JsonValidation $elem) => $elem->hasError(),
         );
 
         $msg = \PHP_EOL;

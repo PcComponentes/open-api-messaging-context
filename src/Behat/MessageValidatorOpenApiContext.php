@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace PcComponentes\OpenApiMessagingContext\Behat;
 
 use Behat\Behat\Context\Context;
+use Behat\Step\Then;
+use Behat\Hook\BeforeScenario;
 use PcComponentes\OpenApiMessagingContext\AsyncApi\AsyncApiParser;
 use PcComponentes\OpenApiMessagingContext\Messaging\SpyMiddleware;
 use PcComponentes\OpenApiMessagingContext\OpenApi\JsonSchema;
@@ -23,13 +25,13 @@ final class MessageValidatorOpenApiContext extends ValidatorApiContext implement
     ) {
     }
 
-    /** @BeforeScenario */
+    #[BeforeScenario]
     public function bootstrapEnvironment(): void
     {
         $this->spyMiddleware->reset();
     }
 
-    /** @Then the published message :name should be valid according to swagger :dumpPath */
+    #[Then('the published message :name should be valid according to swagger :dumpPath')]
     public function theMessageShouldBeValidAccordingToTheSwagger($name, $dumpPath): void
     {
         $path = \realpath($this->rootPath . '/' . $dumpPath);
@@ -64,7 +66,7 @@ final class MessageValidatorOpenApiContext extends ValidatorApiContext implement
         }
     }
 
-    /** @Then the message :name should be dispatched */
+    #[Then('the message :name should be dispatched')]
     public function theMessageShouldBeDispatched(string $name): void
     {
         if (false === $this->spyMiddleware->hasMessage($name)) {
@@ -74,7 +76,7 @@ final class MessageValidatorOpenApiContext extends ValidatorApiContext implement
         }
     }
 
-    /** @Then the message :name should be dispatched :times times */
+    #[Then('the message :name should be dispatched :times times')]
     public function theMessageShouldBeDispatchedManyTimes(string $name, int $times): void
     {
         $countMessages = $this->spyMiddleware->countMessagesFromName($name);
@@ -91,7 +93,7 @@ final class MessageValidatorOpenApiContext extends ValidatorApiContext implement
         }
     }
 
-    /** @Then the message :name should not be dispatched */
+    #[Then('the message :name should not be dispatched')]
     public function theMessageShouldNotBeDispatched(string $name): void
     {
         if (true === $this->spyMiddleware->hasMessage($name)) {

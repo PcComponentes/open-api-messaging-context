@@ -6,6 +6,7 @@ namespace PcComponentes\OpenApiMessagingContext\Behat;
 use Assert\Assert;
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\PyStringNode;
+use Behat\Step\When;
 use PcComponentes\Ddd\Util\Message\Serialization\AggregateMessageUnserializable;
 use PcComponentes\Ddd\Util\Message\Serialization\JsonApi\AggregateMessageStream;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -18,7 +19,7 @@ final class AggregateMessageContext implements Context
     ) {
     }
 
-    /** @When I receive an aggregate message with payload: */
+    #[When('I receive an aggregate message with payload:')]
     public function dispatchMessage(PyStringNode $payload): void
     {
         $message = $this->aggregateMessageUnserializable->unserialize(
