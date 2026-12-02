@@ -4,11 +4,12 @@ declare(strict_types=1);
 namespace PcComponentes\OpenApiMessagingContext\Tests\Behat;
 
 use PcComponentes\OpenApiMessagingContext\Behat\ResponseValidatorOpenApiContext\RequestContentTypeResolver;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class RequestContentTypeResolverTest extends TestCase
 {
-    /** @test */
+    #[Test]
     public function testResolveReturnsMimeTypeWhenRequestExposesContentTypeFormat(): void
     {
         $resolver = new RequestContentTypeResolver();
@@ -27,7 +28,7 @@ final class RequestContentTypeResolverTest extends TestCase
         self::assertSame('application/json', $resolver->resolve($request));
     }
 
-    /** @test */
+    #[Test]
     public function testResolveReturnsMimeTypeWhenRequestExposesLegacyContentType(): void
     {
         $resolver = new RequestContentTypeResolver();
@@ -46,7 +47,7 @@ final class RequestContentTypeResolverTest extends TestCase
         self::assertSame('application/json', $resolver->resolve($request));
     }
 
-    /** @test */
+    #[Test]
     public function testResolveReturnsNullWhenRequestDoesNotExposeSupportedContentTypeMethods(): void
     {
         $resolver = new RequestContentTypeResolver();

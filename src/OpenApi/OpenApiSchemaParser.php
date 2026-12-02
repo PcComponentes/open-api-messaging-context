@@ -124,9 +124,9 @@ final class OpenApiSchemaParser
     private function assertStatusCodeRoot(string $path, string $method, int $statusCode, $methodRoot): void
     {
         if (false === \array_key_exists('responses', $methodRoot) || false === \array_key_exists(
-                $statusCode,
-                $methodRoot['responses'],
-            )) {
+            $statusCode,
+            $methodRoot['responses'],
+        )) {
             throw new \InvalidArgumentException(
                 \sprintf('%s response not found on %s path with %s method', $statusCode, $path, $method),
             );

@@ -6,6 +6,7 @@ namespace PcComponentes\OpenApiMessagingContext\Behat;
 use Assert\Assert;
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\PyStringNode;
+use Behat\Step\When;
 use PcComponentes\Ddd\Util\Message\Serialization\JsonApi\SimpleMessageStream;
 use PcComponentes\Ddd\Util\Message\Serialization\SimpleMessageUnserializable;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -18,7 +19,7 @@ final class SimpleMessageContext implements Context
     ) {
     }
 
-    /** @When I receive a simple message with payload: */
+    #[When('I receive a simple message with payload:')]
     public function dispatchMessage(PyStringNode $payload): void
     {
         $message = $this->simpleMessageUnserializable->unserialize(

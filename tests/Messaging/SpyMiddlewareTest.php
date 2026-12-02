@@ -12,6 +12,7 @@ use PcComponentes\Ddd\Util\Message\SimpleMessage;
 use PcComponentes\Ddd\Util\Message\ValueObject\AggregateId;
 use PcComponentes\OpenApiMessagingContext\Messaging\SpyMiddleware;
 use PcComponentes\OpenApiMessagingContext\Serialization\SchemaValidatorSimpleMessageSerializable;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Middleware\StackMiddleware;
@@ -28,7 +29,7 @@ class SpyMiddlewareTest extends TestCase
         $this->spyMiddleware->reset();
     }
 
-    /** @test */
+    #[Test]
     public function given_handled_message_when_has_message_then_return_true(): void
     {
         $this->prepareCommandMessage();
@@ -38,7 +39,7 @@ class SpyMiddlewareTest extends TestCase
         self::assertTrue($result);
     }
 
-    /** @test */
+    #[Test]
     public function given_non_handled_message_when_has_message_then_return_false(): void
     {
         $result = $this->spyMiddleware->hasMessage(CommandFake::messageName());
@@ -46,7 +47,7 @@ class SpyMiddlewareTest extends TestCase
         self::assertFalse($result);
     }
 
-    /** @test */
+    #[Test]
     public function given_handled_message_when_reset_then_has_message_false(): void
     {
         $this->prepareCommandMessage();
@@ -57,7 +58,7 @@ class SpyMiddlewareTest extends TestCase
         self::assertFalse($result);
     }
 
-    /** @test */
+    #[Test]
     public function given_handled_message_when_get_message_then_return_message(): void
     {
         $command = $this->fakeCommand();
@@ -68,14 +69,14 @@ class SpyMiddlewareTest extends TestCase
         self::assertEquals($this->serializer->serialize($command), $message);
     }
 
-    /** @test */
+    #[Test]
     public function given_non_handled_message_when_get_message_then_expect_exception(): void
     {
         $this->expectException(\Exception::class);
         $this->spyMiddleware->getMessage(CommandFake::messageName());
     }
 
-    /** @test */
+    #[Test]
     public function given_multiple_same_handled_message_when_get_all_messages_then_return_all(): void
     {
         $command = $this->fakeCommand();
@@ -89,7 +90,7 @@ class SpyMiddlewareTest extends TestCase
         self::assertEquals($this->serializer->serialize($command), $result[1]);
     }
 
-    /** @test */
+    #[Test]
     public function given_multiple_same_handled_message_when_count_messages_then_assert_counts(): void
     {
         $command = $this->fakeCommand();
@@ -101,7 +102,7 @@ class SpyMiddlewareTest extends TestCase
         self::assertEquals(2, $result);
     }
 
-    /** @test */
+    #[Test]
     public function given_non_handled_message_when_count_messages_then_return_zero(): void
     {
         $result = $this->spyMiddleware->countMessagesFromName(CommandFake::messageName());
@@ -109,7 +110,7 @@ class SpyMiddlewareTest extends TestCase
         self::assertEquals(0, $result);
     }
 
-    /** @test */
+    #[Test]
     public function given_multiple_distinct_handled_message_when_count_messages_then_assert_counts(): void
     {
         $command = $this->fakeCommand();

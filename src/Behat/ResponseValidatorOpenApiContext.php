@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace PcComponentes\OpenApiMessagingContext\Behat;
 
 use Behat\Behat\Context\Context;
+use Behat\Step\Then;
 use PcComponentes\OpenApiMessagingContext\OpenApi\JsonSchema;
 use PcComponentes\OpenApiMessagingContext\OpenApi\JsonValidationException;
 use PcComponentes\OpenApiMessagingContext\OpenApi\JsonValidator;
@@ -14,13 +15,13 @@ use Symfony\Contracts\Cache\ItemInterface;
 
 abstract class ResponseValidatorOpenApiContext extends ValidatorApiContext implements Context
 {
-    private const HTTP_NO_CONTENT_CODE = 204;
+    private const int HTTP_NO_CONTENT_CODE = 204;
 
     public function __construct(private string $rootPath, private CacheInterface $cacheAdapter)
     {
     }
 
-    /** @Then the JSON response should be valid according to OpenApi :dumpPath schema :schema */
+    #[Then('the JSON response should be valid according to OpenApi :dumpPath schema :schema')]
     public function theJsonResponseShouldBeValidAccordingToOpenApiSchema($dumpPath, $schema): void
     {
         $path = \realpath($this->rootPath . '/' . $dumpPath);
@@ -52,7 +53,7 @@ abstract class ResponseValidatorOpenApiContext extends ValidatorApiContext imple
         }
     }
 
-    /** @Then the request should be valid according to OpenApi :dumpPath with path :openApiPath */
+    #[Then('the request should be valid according to OpenApi :dumpPath with path :openApiPath')]
     public function theRequestShouldBeValidAccordingToOpenApiWithPath(string $dumpPath, string $openApiPath): void
     {
         $path = \realpath($this->rootPath . '/' . $dumpPath);
@@ -91,7 +92,7 @@ abstract class ResponseValidatorOpenApiContext extends ValidatorApiContext imple
         }
     }
 
-    /** @Then the response should be valid according to OpenApi :dumpPath with path :openApiPath */
+    #[Then('the response should be valid according to OpenApi :dumpPath with path :openApiPath')]
     public function theResponseShouldBeValidAccordingToOpenApiWithPath(string $dumpPath, string $openApiPath): void
     {
         $path = \realpath($this->rootPath . '/' . $dumpPath);
@@ -132,7 +133,7 @@ abstract class ResponseValidatorOpenApiContext extends ValidatorApiContext imple
         }
     }
 
-    /** @Then the request and response should be valid according to OpenApi :dumpPath with path :openApiPath */
+    #[Then('the request and response should be valid according to OpenApi :dumpPath with path :openApiPath')]
     public function theRequestAndResponseShouldBeValidAccordingToOpenApiWithPath(
         string $dumpPath,
         string $openApiPath,

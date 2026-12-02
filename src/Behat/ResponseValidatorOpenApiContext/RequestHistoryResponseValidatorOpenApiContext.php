@@ -9,7 +9,7 @@ use Symfony\Contracts\Cache\CacheInterface;
 
 final class RequestHistoryResponseValidatorOpenApiContext extends ResponseValidatorOpenApiContext
 {
-    private const CONTENT_TYPE_RESPONSE_HEADER_KEY = 'content-type';
+    private const string CONTENT_TYPE_RESPONSE_HEADER_KEY = 'content-type';
 
     public function __construct(string $rootPath, private RequestHistory $requestHistory, CacheInterface $cacheAdapter)
     {
